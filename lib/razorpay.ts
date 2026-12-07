@@ -14,7 +14,7 @@ export function razorpayConfigured() {
 export function priceFor(planId: string, termId: string) {
   const plan = getPlan(planId);
   const term = getTerm(termId);
-  if (!plan || !term) return null;
+  if (!plan || !term || !plan.available) return null;
 
   const usd = termTotalUSD(plan.monthly, term);
   const currency = (process.env.RAZORPAY_CURRENCY || "USD").toUpperCase();

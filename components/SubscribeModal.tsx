@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { whatsappLink } from "@/lib/whatsapp";
 import { trackAddToCart, trackLead, trackPurchase } from "@/lib/analytics";
 import {
-  PLANS,
+  AVAILABLE_PLANS,
   TERMS,
   formatMoney,
   getPlan,
@@ -230,7 +230,7 @@ export default function SubscribeModal({
         {/* Step 1: plan (only when opened from a general "Subscribe now" button) */}
         {step === "plan" && (
           <div className="space-y-3">
-            {PLANS.map((p) => (
+            {AVAILABLE_PLANS.map((p) => (
               <button
                 key={p.id}
                 onClick={() => {

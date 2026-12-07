@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { whatsappLink } from "@/lib/whatsapp";
 
 export default function PinChecker({ compact = false }: { compact?: boolean }) {
   const [pin, setPin] = useState("");
@@ -64,21 +65,15 @@ export default function PinChecker({ compact = false }: { compact?: boolean }) {
           )}
           {status === "not-covered" && (
             <span className="inline-flex flex-wrap items-center gap-2 text-slate">
-              No on-ground team here yet - but{" "}
-              <strong className="text-ink">Companion Remote</strong> may be available here*.
-              <button
-                type="button"
-                onClick={() => {
-                  window.dispatchEvent(new CustomEvent("goodson:region", { detail: "remote" }));
-                  document.getElementById("plans")?.scrollIntoView({ behavior: "smooth" });
-                }}
+              We&apos;re in Delhi NCR only for now, so we can&apos;t serve this area yet.
+              <a
+                href={whatsappLink(`Hi Goodson, please let me know if you start serving PIN code ${pin}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="rounded-full bg-go-soft px-3 py-1 text-xs font-semibold text-go hover:underline"
               >
-                See Companion Remote →
-              </button>
-              <span className="block w-full text-[11px] text-slate">
-                *Some services may be limited in remote and rural areas.
-              </span>
+                Tell me when you&apos;re here →
+              </a>
             </span>
           )}
         </div>
@@ -94,7 +89,7 @@ export default function PinChecker({ compact = false }: { compact?: boolean }) {
           </p>
           <p className="mt-1 text-sm text-slate">
             <span className="font-semibold text-ink">On-ground team in Delhi NCR</span> (Delhi,
-            Gurugram, Noida, Ghaziabad, Faridabad). Companion Remote is available in most cities across India.
+            Gurugram, Noida, Ghaziabad, Faridabad).
           </p>
         </div>
         <div className="w-full lg:max-w-md">

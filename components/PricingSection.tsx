@@ -4,10 +4,8 @@ import { useEffect, useState } from "react";
 import { whatsappLink } from "@/lib/whatsapp";
 import {
   CURRENCIES,
-  PLANS,
+  AVAILABLE_PLANS,
   ADD_ONS,
-  REMOTE_FOOTNOTE,
-  type Region,
   MAX_DISCOUNT,
   formatMoney,
   currencyForCountry,
@@ -23,15 +21,6 @@ export default function PricingSection({
 }) {
   const [currency, setCurrency] = useState<CurrencyCode>("USD");
   const [rates, setRates] = useState<Record<string, number> | null>(null);
-  const [region, setRegion] = useState<Region>("ncr");
-
-  useEffect(() => {
-    // The PIN checker sends visitors here with "remote" selected.
-    const onRegion = (e: Event) => setRegion((e as CustomEvent<Region>).detail);
-    window.addEventListener("goodson:region", onRegion);
-    return () => window.removeEventListener("goodson:region", onRegion);
-  }, []);
-
   // Show prices in the visitor's own currency: their earlier choice if they
   // made one, otherwise the currency of the country they're browsing from.
   useEffect(() => {
@@ -104,25 +93,10 @@ export default function PricingSection({
           Choose the level of presence your family needs
         </h2>
 
-        <div className="mt-10">
-          <p className="mb-3 text-sm font-semibold text-ink">Where do your parents live?</p>
-          <div className="inline-flex flex-wrap rounded-2xl border border-line bg-paper p-1">
-            {([
-              ["ncr", "Delhi NCR"],
-              ["remote", "Elsewhere in India"],
-            ] as [Region, string][]).map(([r, label]) => (
-              <button
-                key={r}
-                onClick={() => setRegion(r)}
-                className={`rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors ${
-                  region === r ? "bg-ink text-paper" : "text-slate hover:text-ink"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <p className="mt-6 text-sm text-slate">
+          For parents in <span className="font-semibold text-ink">Delhi NCR</span> (Delhi, Gurugram,
+          Noida, Ghaziabad, Faridabad).
+        </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <p className="rounded-full border border-line bg-paper px-4 py-2 text-sm text-slate">
@@ -160,8 +134,8 @@ export default function PricingSection({
           </p>
         )}
 
-        <div className={`mt-10 grid gap-6 ${region === "ncr" ? "md:grid-cols-3" : "md:grid-cols-[1.2fr_1fr]"}`}>
-          {PLANS.filter((p) => p.region === region).map((plan) => (
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {AVAILABLE_PLANS.map((plan) => (
             <div
               key={plan.id}
               className={`flex flex-col rounded-2xl border p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
@@ -239,29 +213,6 @@ export default function PricingSection({
               </button>
             </div>
           ))}
-          {region === "remote" && (
-            <div className="flex flex-col justify-between rounded-2xl border border-dashed border-line bg-paper/60 p-8">
-              <div>
-                <span className="w-fit rounded-full bg-linen px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate">
-                  Coming to more cities
-                </span>
-                <h3 className="font-display mt-4 text-2xl text-ink">Guardian &amp; Prestige</h3>
-                <p className="mt-2 text-sm text-slate">
-                  Regular visits, escorts, errands and a dedicated concierge are available in Delhi NCR
-                  today. We open new cities where families ask for us. Start with Companion Remote and
-                  you&apos;ll be first to upgrade when we launch near your parents.
-                </p>
-              </div>
-              <a
-                href={whatsappLink("Hi Goodson, please let me know when Guardian is available in my parents' city.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-8 w-fit rounded-full border border-line px-5 py-3 text-sm font-semibold text-ink hover:border-ink"
-              >
-                Tell me when it&apos;s in my city
-              </a>
-            </div>
-          )}
         </div>
 
         <div className="mt-10 rounded-2xl border border-line bg-paper p-6 sm:p-8">
@@ -280,7 +231,7 @@ export default function PricingSection({
             </a>
           </div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {ADD_ONS[region].map((a) => (
+            {ADD_ONS.ncr.map((a) => (
               <div key={a.name} className="flex flex-col rounded-xl bg-linen p-4">
                 <p className="text-sm font-semibold text-ink">{a.name}</p>
                 <p className="mt-1 flex-1 text-xs leading-relaxed text-slate">{a.detail}</p>
@@ -292,10 +243,6 @@ export default function PricingSection({
             ))}
           </div>
         </div>
-
-        {region === "remote" && (
-          <p className="mt-6 max-w-3xl text-xs leading-relaxed text-slate">{REMOTE_FOOTNOTE}</p>
-        )}
       </div>
     </section>
   );

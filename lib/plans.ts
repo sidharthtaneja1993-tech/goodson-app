@@ -68,6 +68,7 @@ export const PLANS = [
     ],
     note: "Remote / light-touch support - no home visits, escorts, or government paperwork.",
     featured: false,
+    available: true,
   },
   {
     id: "guardian" as PlanId,
@@ -85,6 +86,7 @@ export const PLANS = [
     ],
     note: "Unlocks escorts, home repairs, and banking support.",
     featured: true,
+    available: true,
   },
   {
     id: "prestige" as PlanId,
@@ -102,7 +104,10 @@ export const PLANS = [
     ],
     note: "Unlimited support with one dedicated point of contact.",
     featured: false,
+    available: true,
   },
+  // Retired Dec 2026: Goodson serves Delhi NCR only for now. Kept (not shown,
+  // not sold) so any older records still display the plan's name.
   {
     id: "companion_remote" as PlanId,
     region: "remote" as Region,
@@ -120,8 +125,12 @@ export const PLANS = [
     ],
     note: "Founding-family price, locked for life. On-ground escorts and errands are not included outside Delhi NCR.",
     featured: false,
+    available: false,
   },
 ];
+
+/** Plans that can be shown and bought today (Delhi NCR only). */
+export const AVAILABLE_PLANS = PLANS.filter((p) => p.available);
 
 // Subscription lengths offered in the Subscribe popup.
 // `discount` is a fraction off the monthly price (0.1 = 10% off).

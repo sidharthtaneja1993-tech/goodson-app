@@ -7,11 +7,11 @@ export const metadata: Metadata = {
 
 export default function RefundPolicyPage() {
   return (
-    <LegalLayout title="Cancellation & Refund Policy" updated="23 October 2026">
+    <LegalLayout title="Cancellation & Refund Policy" updated="7 December 2026">
       <p>
         This policy explains how payments, automatic renewals and cancellations
-        work for all Goodson plans (Companion, Companion Remote, Guardian and
-        Prestige) and add-ons.
+        work for all Goodson plans (Companion, Guardian and Prestige) and
+        add-ons.
       </p>
 
       <h2>How you pay</h2>
@@ -69,14 +69,6 @@ export default function RefundPolicyPage() {
         our payment partner may retry it. If payment is not completed within
         7 days of the renewal date, your services will be paused until payment
         is made or you choose a new plan.
-      </p>
-
-      <h2>Companion Remote</h2>
-      <p>
-        Companion Remote is for parents outside Delhi NCR. Some services, such
-        as home visits, lab tests at home and fast emergency support, may be
-        limited or unavailable in remote and rural areas. This does not entitle
-        you to a refund.
       </p>
 
       <h2>Add-ons</h2>

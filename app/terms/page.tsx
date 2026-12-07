@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalLayout title="Terms of Service" updated="23 October 2026">
+    <LegalLayout title="Terms of Service" updated="7 December 2026">
       <p>
         These Terms of Service (&quot;Terms&quot;) govern your use of
         Goodson&apos;s website and care coordination services, provided by
@@ -19,7 +19,7 @@ export default function TermsPage() {
       <p>
         Goodson coordinates non-medical and logistical support for elderly
         parents in India on behalf of family members, according to the plan you
-        choose (Companion, Companion Remote, Guardian or Prestige) and any
+        choose (Companion, Guardian or Prestige) and any
         add-ons you book. Depending on your plan, this may include wellbeing
         check-ins, family updates, appointment coordination, home visits,
         escorts, home repair coordination, banking and government errand
@@ -29,10 +29,9 @@ export default function TermsPage() {
 
       <h2>Where we operate</h2>
       <p>
-        Guardian and Prestige, and on-ground emergency response, are currently
-        available in Delhi NCR. Companion Remote is available in other cities,
-        with home visits about once every 2 months. Some services may be
-        limited or unavailable in remote and rural areas.
+        Goodson currently serves parents in Delhi NCR only (Delhi, Gurugram,
+        Noida, Ghaziabad and Faridabad). Please check your parents&apos; PIN
+        code on our website before subscribing.
       </p>
 
       <h2>What Goodson is not</h2>
