@@ -4,7 +4,7 @@
 //   GA_ID          → Google Analytics "Measurement ID" (starts with G-)
 //   META_PIXEL_ID  → Meta Pixel ID from Meta Events Manager (a long number)
 export const GA_ID = "G-53JBGET712";
-export const META_PIXEL_ID = "";
+export const META_PIXEL_ID = "2672860669840782";
 
 import { trackReddit } from "@/lib/redditPixel";
 
