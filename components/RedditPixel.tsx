@@ -13,7 +13,8 @@ const PIXEL_ID = 'a2_jx7ibeomeovq';
 export default function RedditPixel() {
   const pathname = usePathname();
   const isFirstLoad = useRef(true);
-  const isAdmin = pathname?.startsWith('/admin');
+  // Never track your admin pages or the page where families enter their parents' details
+  const isAdmin = ['/admin', '/login', '/onboarding'].some((p) => pathname?.startsWith(p));
 
   // Track a PageVisit each time the visitor moves to a new page
   // (the very first visit is tracked by the script below)

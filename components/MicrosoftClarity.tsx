@@ -8,8 +8,8 @@ import { usePathname } from 'next/navigation';
 
 const CLARITY_ID = 'z7tth9f79i';
 
-// Pages we never record (your own admin area and login)
-const EXCLUDED = ['/admin', '/login', '/dashboard'];
+// Pages we never record (your admin area, login, and the parent-details page)
+const EXCLUDED = ['/admin', '/login', '/dashboard', '/onboarding'];
 
 export default function MicrosoftClarity() {
   const pathname = usePathname() || '';

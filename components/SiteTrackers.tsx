@@ -9,7 +9,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { GA_ID, META_PIXEL_ID, trackWhatsAppClick } from "@/lib/analytics";
 
-const EXCLUDED = ["/admin", "/login", "/dashboard"];
+// /onboarding is where families enter their parents' details: never tracked.
+const EXCLUDED = ["/admin", "/login", "/dashboard", "/onboarding"];
 
 export default function SiteTrackers() {
   const pathname = usePathname() || "";
