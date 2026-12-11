@@ -334,3 +334,68 @@ export function intakeReminderEmail(d: { name: string; onboardingUrl: string }) 
     `),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Festive gift deliveries (goodson.in/christmas)
+// ---------------------------------------------------------------------------
+
+export type GiftOrderDetails = {
+  senderName: string;
+  senderEmail: string;
+  senderPhone: string;
+  recipientNames: string;
+  recipientPhone: string;
+  address: string;
+  pincode: string;
+  occasion: string; // "Christmas" or "New Year"
+  date: string;   // already formatted, e.g. "Fri, 25 Dec · Christmas Day"
+  slot: string;   // already formatted
+  gift: string;   // already formatted
+  cardMessage: string;
+  amount: string;
+  paymentId: string;
+  photoUrl?: string | null; // team email only
+};
+
+function giftSummary(d: GiftOrderDetails) {
+  const row = (k: string, v: string) =>
+    `<tr><td style="padding:6px 12px 6px 0;color:${brand.slate};font-size:13px;vertical-align:top;white-space:nowrap;">${k}</td><td style="padding:6px 0;font-size:14px;">${v}</td></tr>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 20px;border-top:1px solid ${brand.line};border-bottom:1px solid ${brand.line};">
+    ${row("For", escapeHtml(d.recipientNames))}
+    ${row("Address", `${escapeHtml(d.address)}, ${escapeHtml(d.pincode)}`)}
+    ${row("Delivery", `${escapeHtml(d.date)}<br/>${escapeHtml(d.slot)}`)}
+    ${row("Gift", `Festive bouquet + ${escapeHtml(d.gift)} + handwritten card with your photo`)}
+    ${row("Card", `<em>&ldquo;${escapeHtml(d.cardMessage).replace(/\n/g, "<br/>")}&rdquo;</em>`)}
+  </table>`;
+}
+
+/** Sent to the person who booked, right after payment. */
+export function giftConfirmationEmail(d: GiftOrderDetails) {
+  return {
+    subject: `Your ${d.occasion} gift for ${d.recipientNames} is booked ${d.occasion === "New Year" ? "🎆" : "🎄"}`,
+    html: wrap(`
+      <h1 style="margin:0 0 16px;font-size:22px;color:${brand.ink};">Thank you, ${escapeHtml(d.senderName)}.</h1>
+      <p style="margin:0 0 16px;">Your gift is booked and paid (<strong>${escapeHtml(d.amount)}</strong>). A Goodson team member will deliver it to your parents personally.</p>
+      ${giftSummary(d)}
+      <p style="margin:0 0 16px;"><strong>What happens next</strong><br/>
+      We'll message you on WhatsApp at <strong>${escapeHtml(d.senderPhone)}</strong> to confirm the details. On the day, we'll call your parents shortly before we arrive, and after the visit we'll send you <strong>a video of the moment</strong>.</p>
+      <p style="margin:0 0 16px;">Need to change something? Just reply on WhatsApp.</p>
+      <p style="margin:0;color:${brand.slate};font-size:13px;">Payment reference: ${escapeHtml(d.paymentId)}</p>
+    `),
+  };
+}
+
+/** Sent to the Goodson team when a gift order is paid. */
+export function giftNotificationEmail(d: GiftOrderDetails) {
+  return {
+    subject: `${d.occasion === "New Year" ? "🎆" : "🎄"} Gift order: ${d.date} – ${d.recipientNames} (${d.pincode})`,
+    html: wrap(`
+      <h1 style="margin:0 0 16px;font-size:20px;color:${brand.ink};">New gift delivery booked</h1>
+      <p style="margin:0 0 8px;"><strong>From:</strong> ${escapeHtml(d.senderName)} · ${escapeHtml(d.senderEmail)} · ${escapeHtml(d.senderPhone)}</p>
+      <p style="margin:0 0 16px;"><strong>Parents' phone:</strong> ${escapeHtml(d.recipientPhone)}</p>
+      ${giftSummary(d)}
+      ${d.photoUrl ? button(d.photoUrl, "Open the photo for the card") + `<p style="margin:-12px 0 16px;color:${brand.slate};font-size:12px;">Link works for 7 days. It's also in /admin.</p>` : `<p style="margin:0 0 16px;color:${brand.slate};">No photo uploaded. Ask for one on WhatsApp.</p>`}
+      <p style="margin:0;color:${brand.slate};font-size:13px;">${escapeHtml(d.amount)} · Razorpay payment: ${escapeHtml(d.paymentId)}</p>
+    `),
+  };
+}

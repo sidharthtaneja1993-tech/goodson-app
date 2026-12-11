@@ -4,6 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { planName, termLabel } from "@/lib/plans";
 import { formatAmount } from "@/lib/payments";
 import type { IntakeData } from "@/lib/onboarding";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { GIFT_CHOICES, GIFT_SLOTS, giftDateLabel, type GiftChoice, type GiftSlot } from "@/lib/christmas";
+import { GIFT_PHOTO_BUCKET } from "@/lib/gifts";
 
 export default async function AdminPage({
   searchParams,
@@ -53,6 +56,26 @@ export default async function AdminPage({
     .select("id, name, email, phone, pincode, plan, billing_cycle, created_at")
     .order("created_at", { ascending: false })
     .limit(200);
+
+  // Festive gift deliveries (goodson.in/christmas), soonest delivery first.
+  const { data: giftRows } = await supabase
+    .from("gift_orders")
+    .select("*")
+    .order("delivery_date", { ascending: true })
+    .order("delivery_slot", { ascending: false })
+    .limit(500);
+  const gifts = (giftRows ?? []).filter((g) => g.status === "paid" || g.status === "delivered");
+  const giftsAbandoned = (giftRows ?? []).filter((g) => g.status === "created" || g.status === "failed");
+  // Photos are in a private bucket: make short-lived links for the ones we show.
+  const photoLinks: Record<string, string> = {};
+  const storageDb = createAdminClient();
+  const paths = gifts.map((g) => g.photo_path).filter(Boolean) as string[];
+  if (storageDb && paths.length) {
+    const { data: signed } = await storageDb.storage.from(GIFT_PHOTO_BUCKET).createSignedUrls(paths, 60 * 60);
+    signed?.forEach((x) => {
+      if (x.path && x.signedUrl) photoLinks[x.path] = x.signedUrl;
+    });
+  }
 
   // A subscription is created in Razorpay the moment someone clicks Subscribe,
   // before they pay. Only show ones that got past that first payment.
@@ -104,6 +127,104 @@ export default async function AdminPage({
             Couldn&apos;t cancel that subscription. Try again, or cancel it in the Razorpay dashboard.
           </p>
         )}
+
+        <section id="gifts" className="mt-10 scroll-mt-6">
+          <h2 className="font-display text-xl text-ink">
+            Christmas &amp; New Year gift orders ({gifts.filter((g) => g.status === "paid").length} to deliver,{" "}
+            {gifts.filter((g) => g.status === "delivered").length} delivered)
+          </h2>
+          {giftsAbandoned.length > 0 && (
+            <p className="mt-1 text-sm text-slate">
+              {giftsAbandoned.length} started but didn&apos;t pay:{" "}
+              {giftsAbandoned
+                .slice(0, 8)
+                .map((g) => `${g.sender_name} (${g.sender_phone})`)
+                .join(", ")}
+              {giftsAbandoned.length > 8 ? "…" : ""}. Worth a WhatsApp.
+            </p>
+          )}
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-paper">
+            <table className="w-full min-w-[1000px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-slate">
+                  <th className="px-4 py-3">Delivery</th>
+                  <th className="px-4 py-3">Parents</th>
+                  <th className="px-4 py-3">Gift &amp; card</th>
+                  <th className="px-4 py-3">Photo</th>
+                  <th className="px-4 py-3">Booked by</th>
+                  <th className="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {gifts.map((g) => (
+                  <tr key={g.id} className="border-b border-line align-top last:border-0">
+                    <td className="px-4 py-3">
+                      <span className="font-semibold text-ink">{giftDateLabel(g.delivery_date)}</span>
+                      <span className="block text-xs text-slate">{GIFT_SLOTS[g.delivery_slot as GiftSlot] ?? g.delivery_slot}</span>
+                    </td>
+                    <td className="px-4 py-3">
+                      {g.recipient_names}
+                      <span className="block text-xs text-slate">{g.recipient_phone}</span>
+                      <span className="block max-w-[220px] text-xs text-slate">
+                        {g.address}, {g.pincode}
+                        {g.city ? ` (${g.city})` : ""}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      {GIFT_CHOICES[g.gift_choice as GiftChoice] ?? g.gift_choice}
+                      <span className="mt-1 block max-w-[260px] whitespace-pre-line text-xs italic text-slate">
+                        &ldquo;{g.card_message}&rdquo;
+                      </span>
+                      {g.notes && <span className="mt-1 block max-w-[260px] text-xs text-alert">Note: {g.notes}</span>}
+                    </td>
+                    <td className="px-4 py-3">
+                      {g.photo_path && photoLinks[g.photo_path] ? (
+                        <a href={photoLinks[g.photo_path]} target="_blank" rel="noopener noreferrer" className="block">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={photoLinks[g.photo_path]} alt="Photo for the card" className="h-16 w-16 rounded object-cover" />
+                          <span className="text-xs text-slate underline">Open</span>
+                        </a>
+                      ) : (
+                        <span className="text-xs text-alert">No photo</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      {g.sender_name}
+                      <span className="block text-xs text-slate">{g.sender_phone}</span>
+                      <span className="block text-xs text-slate">{g.sender_email}</span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <form action="/api/admin/gifts/delivered" method="post">
+                        <input type="hidden" name="id" value={g.id} />
+                        {g.status === "delivered" ? (
+                          <>
+                            <span className="rounded-full bg-go-soft px-2.5 py-1 text-xs font-semibold text-go">Delivered</span>
+                            <input type="hidden" name="undo" value="1" />
+                            <button type="submit" className="mt-2 block text-xs text-slate underline">Undo</button>
+                          </>
+                        ) : (
+                          <>
+                            <span className="rounded-full bg-alert-soft px-2.5 py-1 text-xs font-semibold text-alert">To deliver</span>
+                            <button type="submit" className="mt-2 block rounded-full bg-ink px-3 py-1 text-xs font-semibold text-paper">
+                              Mark delivered
+                            </button>
+                          </>
+                        )}
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+                {!gifts.length && (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-6 text-center text-slate">
+                      No gift orders yet.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         <section className="mt-10">
           <h2 className="font-display text-xl text-ink">

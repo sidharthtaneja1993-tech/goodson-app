@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyWebhookSignature } from "@/lib/razorpay";
 import { markPaid, markFailed } from "@/lib/payments";
 import { recordCharge, updateStatus } from "@/lib/subscriptions";
+import { markGiftPaid, markGiftFailed } from "@/lib/gifts";
 
 // Razorpay calls this for one-time payments and for every subscription event,
 // including automatic renewals. Set it up in Razorpay Dashboard > Webhooks.
@@ -32,8 +33,10 @@ export async function POST(req: NextRequest) {
   if (payment?.order_id) {
     if (type === "payment.captured" || type === "order.paid") {
       await markPaid(payment.order_id, payment.id);
+      await markGiftPaid(payment.order_id, payment.id); // no-op unless it's a gift order
     } else if (type === "payment.failed") {
       await markFailed(payment.order_id, payment.id);
+      await markGiftFailed(payment.order_id, payment.id);
     }
   }
 
